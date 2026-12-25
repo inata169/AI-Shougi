@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "tsshogi": "^2.3.4"
+  },
+  "scripts": {
+    "build": "esbuild worker.js --bundle --minify --outfile=docs/worker.js"
+  }
+}
