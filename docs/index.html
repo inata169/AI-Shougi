@@ -1,16 +1,136 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>棋ノ庭 | AI将棋</title><link rel="stylesheet" href="style.css">
-<header><div><i>棋</i><b>棋ノ庭</b><small>AI 将棋</small><span></span><button onclick="help.showModal()">ⓘ　遊び方</button><button onclick="settings.showModal()">⚙　対局設定</button></div></header>
-<main>
-<section id="players"></section>
-<section id="center"><div id="board"><div id="grid"></div></div></section>
-<aside>
-<article><h3>局面評価 <strong id="score"></strong></h3><div id="bar"><div id="fill"></div></div><div class="row">▲ 先手 <span id="evalText"></span> △ 後手</div></article>
-<article class="record"><h3>棋譜 <small id="count"></small></h3><div id="history"></div><button id="save" onclick="saveGame()">⇩　棋譜を保存</button></article>
-</aside>
-<footer><button class="primary" onclick="restart()">＋　新しい対局</button><button id="undo" onclick="back()">↶　待った</button><button id="hint" onclick="suggest()">♧　ヒント</button><button id="resign" onclick="giveUp()">⚑　投了</button></footer>
-</main>
-<dialog id="settings"><form method="dialog"><h2>対局設定</h2>AIの強さ　<select id="level"><option>初級</option><option selected>中級</option><option>上級</option></select><p>変更は次のAIの手から反映されます。</p><button class="primary">閉じる</button></form></dialog>
-<dialog id="help"><form method="dialog"><h2>遊び方</h2><p>あなたは先手です。駒を選び、緑の印が付いたマスを押すと動かせます。取った駒は持ち駒から選んで打てます。</p><p>敵陣の三段に入る、出る、または中で動くときは、成れる駒に選択肢が表示されます。必ず成る場合は自動で成ります。</p><p>ヒントはおすすめの一手を示します。評価値は歩１枚を100点とし、正の値が先手有利です。</p><button class="primary">閉じる</button></form></dialog>
-<dialog id="promote"><h2>成りますか？</h2><button class="primary" onclick="finish('+')">成る</button> <button onclick="finish('')">成らない</button></dialog>
-<script src="game.js"></script></html>
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071e23">
+  <title>棋ノ庭 | AI将棋</title>
+  <meta name="description" content="月明かりの下で楽しむ、ひとり用の本将棋。AIの強さを選んで、棋譜や形勢グラフで一局を振り返れます。">
+  <link rel="icon" href="assets/king.svg">
+  <link rel="preload" as="font" href="assets/shogi.woff" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="game.js?v=2" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="volume" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5ZM15 8q4 4 0 8M18.5 5q7 7 0 14"/></symbol>
+    <symbol id="muted" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5ZM16 9l6 6m0-6-6 6"/></symbol>
+    <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M9.3 9a2.8 2.8 0 1 1 4.2 2.4Q12 12.3 12 14m0 3v.1"/></symbol>
+    <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="m10 2-.6 2.3-2 .9L5.2 4 3 7.9l1.8 1.7v4.8L3 16.1 5.2 20l2.2-1.2 2 .9L10 22h4l.6-2.3 2-.9 2.2 1.2 2.2-3.9-1.8-1.7V9.6L21 7.9 18.8 4l-2.2 1.2-2-.9L14 2Z"/></symbol>
+    <symbol id="scale" viewBox="0 0 24 24"><path d="M12 2v19m-5 0h10M3 6l9-2 9 2M1 15l3.8-9.4 3.8 9.4m6.8 0 3.8-9.4L23 15"/><path d="M1 15h7.6A4.2 4.2 0 0 1 1 15Zm14.4 0H23a4.2 4.2 0 0 1-7.6 0Z" fill="currentColor"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="undoIcon" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M3 9h12a5.5 5.5 0 0 1 0 11h-5"/></symbol>
+    <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4.6-4-9a7 7 0 0 1 14 0c0 4.4-4 5-4 9Zm0 3h6m-5 2.5h4"/></symbol>
+    <symbol id="flag" viewBox="0 0 24 24"><path d="M4 22V3c6-4 11 3 17 0l-3.5 5L21 13c-6 3-11-4-17 0"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="start" viewBox="0 0 24 24"><path d="m18 5-7 7 7 7M6 5v14"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </svg>
+  <header>
+    <h1><img src="assets/king.svg" alt="">棋ノ庭<span>AI将棋</span></h1>
+    <nav aria-label="メニュー">
+      <button id="sound" aria-label="駒音" aria-pressed="true"><svg><use href="#volume"/></svg></button>
+      <button data-open="help" aria-label="遊び方"><svg><use href="#question"/></svg><span>遊び方</span></button>
+      <button data-open="settings" aria-label="対局設定"><svg><use href="#gear"/></svg><span>対局設定</span></button>
+    </nav>
+  </header>
+  <main>
+    <section class="table" aria-label="対局">
+      <div id="opponent" class="panel player">
+        <div class="avatar"></div><div class="identity"><b>棋ノ庭 AI</b><button id="difficulty" data-open="settings">中級</button><span class="status" aria-live="polite"></span></div>
+        <div class="hand"><span>持ち駒</span><div class="tray" aria-label="後手の持ち駒">なし</div></div>
+      </div>
+      <section id="board" aria-label="将棋盤">
+        <div id="grid"></div>
+      </section>
+      <div id="human" class="panel player">
+        <div class="avatar"></div><div class="identity"><b>あなた</b><span class="status" aria-live="polite"></span></div>
+        <div id="notice" role="status" hidden></div>
+        <div class="hand"><span>持ち駒</span><div class="tray" aria-label="先手の持ち駒">なし</div></div>
+      </div>
+    </section>
+    <section class="panel evaluation" aria-label="局面評価">
+      <h2><svg><use href="#scale"/></svg>局面評価</h2>
+      <div class="verdict"><strong id="evalText">互角</strong><span id="score">0</span></div>
+      <div class="bar"><div id="fill"></div></div>
+      <div class="sides"><span>先手</span><span>後手</span></div>
+    </section>
+    <section class="panel record" aria-label="対局の記録">
+      <div class="switch">
+        <button id="movesTab" aria-pressed="true" aria-controls="history">棋譜</button>
+        <button id="graphTab" aria-pressed="false" aria-controls="graph">形勢グラフ</button>
+        <button id="save" title="棋譜を保存" aria-label="棋譜を保存" disabled><svg><use href="#download"/></svg></button>
+      </div>
+      <div id="empty">
+        <div class="emblem" aria-hidden="true"><span>王</span><span>飛</span></div>
+        <p>まだ指し手がありません</p>
+      </div>
+      <div id="history" hidden></div>
+      <div id="graph" hidden></div>
+      <div id="replay" hidden>
+        <button id="first" aria-label="初期局面"><svg><use href="#start"/></svg></button>
+        <button id="prev" aria-label="前の手"><svg><use href="#left"/></svg></button>
+        <span id="count"></span>
+        <button id="next" aria-label="次の手"><svg><use href="#left"/></svg></button>
+        <button id="last" aria-label="最新の局面"><svg><use href="#start"/></svg></button>
+      </div>
+    </section>
+    <section class="panel controls" aria-label="対局操作">
+      <div id="mobileReview" hidden>
+        <button id="backOne" aria-label="前の手"><svg><use href="#left"/></svg></button>
+        <span id="reviewCount"></span>
+        <button id="forwardOne" aria-label="次の手"><svg><use href="#left"/></svg></button>
+      </div>
+      <div class="actions">
+        <button id="undo" disabled><svg><use href="#undoIcon"/></svg>待った</button>
+        <button id="hint" disabled><svg><use href="#bulb"/></svg>ヒント</button>
+        <button id="resign" disabled><svg><use href="#flag"/></svg>投了</button>
+      </div>
+      <button id="newGame" class="primary"><svg><use href="#plus"/></svg>新しい対局</button>
+    </section>
+  </main>
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">対局設定</h2>
+    <button class="dismiss" aria-label="閉じる"><svg><use href="#close"/></svg></button>
+    <fieldset><legend>AIの強さ</legend>
+      <div class="levels">
+        <label><input type="radio" name="level" value="0">初級</label>
+        <label><input type="radio" name="level" value="1" checked>中級</label>
+        <label><input type="radio" name="level" value="2">上級</label>
+      </div>
+    </fieldset>
+    <p>強さの変更は次の AI の手から反映されます。</p>
+    <label class="option">駒音<input type="checkbox" id="playSound" checked></label>
+    <label class="option">移動先を表示<input type="checkbox" id="showTargets" checked></label>
+    <label class="option">直前の手を強調<input type="checkbox" id="showLast" checked></label>
+    <button class="primary dismiss">完了</button>
+  </dialog>
+  <dialog id="help" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">遊び方</h2>
+    <button class="dismiss" aria-label="閉じる"><svg><use href="#close"/></svg></button>
+    <h3>指し方</h3>
+    <p>あなたが先手です。自分の駒を選び、緑の印が付いたマスを押します。取った駒は持ち駒から選んで打てます。</p>
+    <h3>駒の成り</h3>
+    <p>敵陣の三段に入る、出る、または中で動くときは、成れる駒に選択肢が表示されます。必ず成る場合は自動で成ります。</p>
+    <h3>ヒントと待った</h3>
+    <p>ヒントはおすすめの一手を表示します。待ったで自分が指す前の局面に戻せます。</p>
+    <h3>局面評価と棋譜</h3>
+    <p>歩１枚を100点として、プラスは先手有利、マイナスは後手有利です。棋譜や形勢グラフを押して過去の局面を確認できます。「対局に戻る」で再開します。</p>
+    <button class="primary dismiss">閉じる</button>
+  </dialog>
+  <dialog id="promote" aria-labelledby="promoteTitle">
+    <h2 id="promoteTitle">成りますか？</h2>
+    <div class="choice"><button class="primary" id="yesPromote">成る</button><button id="noPromote">成らない</button></div>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="prompt">
+    <h2 id="prompt"></h2><p id="description"></p>
+    <div class="choice"><button class="dismiss">キャンセル</button><button class="primary" id="accept"></button></div>
+  </dialog>
+  <dialog id="error" aria-labelledby="errorTitle">
+    <h2 id="errorTitle">局面を読み込めませんでした</h2>
+    <p>通信状態を確認し、もう一度お試しください。</p>
+    <button class="primary" id="retry">再試行</button>
+  </dialog>
+</body>
+</html>
