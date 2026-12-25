@@ -25,9 +25,24 @@
 
 序盤は [定跡集](book.json) を参照し、定跡を外れると反復深化とアルファベータ探索で手を選びます。駒の価値、前進度、玉の周囲の金銀を評価します。強さによって探索の深さと時間の上限が変わります。端末の性能によって読みの深さは変動します。
 
-Web 版は [tsshogi](https://www.npmjs.com/package/tsshogi)（[MIT ライセンス](docs/tsshogi-LICENSE.txt)）で合法手を判定し、Web Worker で探索します。入玉宣言の条件を満たすと自動的に勝ちと判定します。
+Web 版は tsshogi で合法手を判定し、Web Worker で探索します。入玉宣言の条件を満たすと自動的に勝ちと判定します。
 
-駒とロゴには [Yuji Syuku](https://github.com/Kinutafontfactory/Yuji) の一部の文字を収録しています（[SIL Open Font License 1.1](docs/assets/Yuji-OFL.txt)）。
+## ライセンスと公開条件
+
+**現在の Web 版を GitHub Pages で公開し、ブラウザで遊ぶ範囲では、確認した第三者ライセンスに抵触する点は見つかっていません。** 公開サイトでも、以下の著作権表示とライセンス全文を確認できます。
+
+| 使用物 | 用途と対応 | ライセンス全文 |
+| --- | --- | --- |
+| [tsshogi 2.3.4](https://www.npmjs.com/package/tsshogi/v/2.3.4) | 合法手の判定に使用。`worker.js` とともに著作権表示と許諾文を配布しています。 | [MIT](https://inata169.github.io/AI-Shougi/tsshogi-LICENSE.txt) |
+| [Yuji Syuku](https://github.com/Kinutafontfactory/Yuji) | 駒や題字に必要な文字を抜き出し、WOFF 形式に変換しました。変換後のフォントも同じライセンスで配布しています。 | [SIL Open Font License 1.1](https://inata169.github.io/AI-Shougi/assets/Yuji-OFL.txt) |
+
+背景、対局者の画像、木目はこのゲーム用に画像生成 AI で作成しました。駒音はブラウザ内で合成しています。
+
+### 開発・再配布する方へ
+
+- Web 版を再配布する際は、[tsshogi の許諾文](docs/tsshogi-LICENSE.txt)と[フォントの許諾文](docs/assets/Yuji-OFL.txt)を著作権表示とともに保持してください。ビルドには [esbuild](https://github.com/evanw/esbuild/blob/main/LICENSE.md)（MIT）を使います。
+- Python 版は [cshogi 1.3.4](https://pypi.org/project/cshogi/1.3.4/)（[GNU GPL v3](https://www.gnu.org/licenses/gpl-3.0.html)）を別途インストールして使います。Web 版には含まれません。cshogi と組み合わせたプログラムを配布する場合は、GPL に基づくライセンス表示や対応するソースコードの提供などの条件を確認してください。
+- 上記の許諾はそれぞれの使用物に適用されます。このリポジトリ独自のコードや画像について、別途利用・再配布を許諾するライセンスは設定していません。
 
 ## ローカルで起動
 
